@@ -1,17 +1,34 @@
-# AWS Multi-Region IaC & CI/CD Architecture
+# AWS Multi-Region IaC & CI/CD Pipeline
 
-## Overview
-Enterprise-grade AWS multi-region deployment architecture implementing Infrastructure as Code (IaC), containerized workloads, automated CI/CD pipelines with manual approval gates, cross-region source replication, and continuous monitoring.
+A reference architecture for deploying containerized Java/Spring Boot microservices across multiple AWS regions with Infrastructure as Code (IaC), automated CI/CD, and centralized observability.
 
-## Problem Statement & Requirements
-1. **Infrastructure as Code (IaC):** Provision repeatable environments across accounts/customers using declarative templates.
-2. **Multi-Region High Availability & DR:** Run workloads across two AWS regions with proper VPC/networking setup.
-3. **Containerization & Orchestration:** Package applications as Docker images stored in a container registry (ECR) and managed via container orchestration (ECS/EKS).
-4. **Automated CI/CD Pipeline:** End-to-end pipeline (`Source -> Build -> Stage -> Manual Approval -> Production`) using AWS CodePipeline / CodeBuild (`buildspec.yml`).
-5. **Cross-Region Source Replication:** Replicate source repositories across regions to reduce latency and ensure regional resilience.
-6. **Monitoring & Alerting:** Continuous infrastructure and application monitoring with automated notifications (CloudWatch + SNS).
+## Key Features
+- **Multi-Region High Availability:** Active-active / active-passive regional topology with isolated VPC networking and cross-region disaster recovery.
+- **Containerized Workloads:** Dockerized application packaging with container registry (ECR) storage and Kubernetes/ECS orchestration (`deployment.yaml`).
+- **Automated CI/CD:** End-to-end build, test, staging, manual approval gate, and production deployment via AWS CodePipeline and CodeBuild (`buildspec.yml`).
+- **Cross-Region Source Replication:** Replicated repository mirrors across regions to minimize deployment latency.
+- **Observability:** CloudWatch metrics, log aggregation, and SNS alerting for infrastructure and application health.
+
+## Tech Stack
+- **Cloud:** AWS (CodePipeline, CodeBuild, ECR, ECS/EKS, CloudWatch, SNS)
+- **Application:** Java, Spring Boot, Maven
+- **Containers & Orchestration:** Docker, Kubernetes
 
 ## Repository Structure
-- `app/` — Java/Maven application with `Dockerfile`, `buildspec.yml`, and Kubernetes `deployment.yaml`.
-- `demo/` — Supporting demo configuration and scripts.
-- `docs/` — Local reference documentation (`.docx` files are excluded from Git via `.gitignore`).
+```text
+├── app/       # Java/Maven service, Dockerfile, buildspec.yml, deployment.yaml
+├── demo/      # Supporting demo build configuration
+└── docs/      # Local reference documentation
+```
+
+## Getting Started
+1. Build and test the application locally:
+   ```bash
+   cd app
+   ./mvnw clean package
+   ```
+2. Build the container image:
+   ```bash
+   docker build -t multiregion-app:latest .
+   ```
+3. Configure your AWS CodeBuild/CodePipeline environment using `app/buildspec.yml` and deploy manifests via `app/deployment.yaml`.

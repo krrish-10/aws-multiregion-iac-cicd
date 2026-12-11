@@ -1,0 +1,23 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+
+      - export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com
+
+      
+  build:
+    commands:
+      - docker build -t demodevops-app .
+      - docker tag demodevops-app:latest $AWS_ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/demodevops-app:latest
+
+  post_build:
+    commands:
+
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/demodevops-app:latest
+      
+
+artifacts:
+    files: imagedefinitions.json
